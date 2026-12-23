@@ -11,7 +11,7 @@ on:
           - master
           - beta
           - alpha
-          - ${{ github.ref_name }}
+          - 'custom'
       auto-approval:
         description: 'Auto-approve this PR (only if this workflow created it)'
         required: false
@@ -29,10 +29,11 @@ jobs:
   pre-commit:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout source
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ github.event.inputs.branch || github.ref }}
+          ref: ${{ inputs.branch == 'custom' && github.ref || format('refs/heads/{0}', inputs.branch) }}
 
       - uses: actions/setup-python@v7
         with:
@@ -50,7 +51,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ github.event.inputs.branch || github.ref }}
+          ref: ${{ inputs.branch == 'custom' && github.ref || format('refs/heads/{0}', inputs.branch) }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -59,8 +60,7 @@ jobs:
           architecture: x64
 
       - name: Install cibuildwheel
-        run: |
-          pip install cibuildwheel==2.23.0  # latest stable as of Dec 2026
+        run: pip install cibuildwheel==2.23.0  # latest stable as of Dec 2026
 
       - name: Build only windows-x64 wheel (Python 3.16 alpha)
         env:
@@ -82,10 +82,11 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [pre-commit]
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout source
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ github.event.inputs.branch || github.ref }}
+          ref: ${{ inputs.branch == 'custom' && github.ref || format('refs/heads/{0}', inputs.branch) }}
 
       - name: Cache
         uses: actions/cache@v6
@@ -124,5 +125,5 @@ jobs:
           jobs: ${{ toJSON(needs) }}
 
       - name: Auto-approve PR if requested
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.auto-approval == 'true'
+        if: github.event_name == 'workflow_dispatch' && inputs.auto-approval == true
         uses: hmarr/auto-approve-action@v4
