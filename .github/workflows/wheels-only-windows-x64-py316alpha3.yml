@@ -30,8 +30,9 @@ jobs:
 
       - name: Build only windows-x64 wheel (Python 3.16 alpha)
         env:
-          CIBW_ARCHS: x64
+          CIBW_ARCHS: AMD64
           CIBW_BUILD: cp316-*
+          CIBW_ENABLE: cpython-prerelease
         run: cibuildwheel --platform windows --output-dir wheelhouse
 
       - name: Upload wheels
