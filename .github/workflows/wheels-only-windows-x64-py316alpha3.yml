@@ -25,15 +25,19 @@ jobs:
           python-version: 3.16.0-alpha.3
           architecture: x64
 
-      - name: Install cibuildwheel
-        run: pip install "cibuildwheel>=3.1"
+      - name: Install build tools
+        run: pip install build delvewheel
 
-      - name: Build only windows-x64 wheel (Python 3.16 alpha)
-        env:
-          CIBW_ARCHS: AMD64
-          CIBW_BUILD: cp316-*
-          CIBW_ENABLE: cpython-prerelease
-        run: cibuildwheel --platform windows --output-dir wheelhouse
+      - name: Build wheel
+        run: python -m build --wheel --outdir wheelhouse
+
+      # Optional: bundle dependent DLLs (cibuildwheel does this by default on Windows)
+      - name: Repair wheel
+        shell: pwsh
+        run: |
+          Get-ChildItem wheelhouse\*.whl | ForEach-Object {
+            delvewheel repair -w wheelhouse -v $_.FullName
+          }
 
       - name: Upload wheels
         uses: actions/upload-artifact@v7
