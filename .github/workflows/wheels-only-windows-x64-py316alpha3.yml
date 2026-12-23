@@ -26,15 +26,12 @@ jobs:
           architecture: x64
 
       - name: Install cibuildwheel
-        run: pip install cibuildwheel==2.23.0
+        run: pip install "cibuildwheel>=3.1"
 
       - name: Build only windows-x64 wheel (Python 3.16 alpha)
         env:
           CIBW_ARCHS: x64
           CIBW_BUILD: cp316-*
-          CIBW_BEFORE_ALL: |
-            python -m pip install build
-            pip install -v .[test]
         run: cibuildwheel --platform windows --output-dir wheelhouse
 
       - name: Upload wheels
@@ -42,15 +39,3 @@ jobs:
         with:
           name: windows-x64-py316alpha3
           path: wheelhouse/*.whl
-
-  pass:
-    if: always()
-    needs: [wheels]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
-
-    steps:
-      - name: Decide whether the needed jobs succeeded or failed
-        uses: re-actors/alls-green@release/v1
-        with:
-          jobs: ${{ toJSON(needs) }}
